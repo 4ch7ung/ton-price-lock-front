@@ -1,5 +1,5 @@
 import { createContext } from "react";
-import { Network } from "@orbs-network/ton-access";
+import { Network } from "../utils/types";
 
 const urlParams = new URLSearchParams(window.location.search);
 const networkParam = urlParams.get("network");

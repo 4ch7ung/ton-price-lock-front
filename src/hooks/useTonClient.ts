@@ -1,20 +1,25 @@
 import { useContext, useState, useEffect } from "react";
-import { getHttpEndpoint } from "@orbs-network/ton-access";
 import { TonClient } from "@ton/ton";
 import { NetworkContext } from "../context/NetworkContext";
 import { Network } from "../utils/types";
 import { singletonHook } from 'react-singleton-hook';
+import { TONCENTER_HOST, throttledAdapter, toncenterApiKey } from "../api/toncenter";
 
 // Глобальный объект для хранения клиентов
-const tonClientCache: Record<string, TonClient> = {};
+const tonClientCache: Partial<Record<Network, TonClient>> = {};
 
-// Асинхронная функция для получения TonClient
-async function getTonClient(network: Network): Promise<TonClient> {
-  if (!tonClientCache[network]) {
-    const endpoint = await getHttpEndpoint({ network });
-    tonClientCache[network] = new TonClient({ endpoint });
+function getTonClient(network: Network): TonClient {
+  let client = tonClientCache[network];
+  if (!client) {
+    client = new TonClient({
+      endpoint: TONCENTER_HOST[network] + "api/v2/jsonRPC",
+      apiKey: toncenterApiKey(network),
+      httpAdapter: throttledAdapter(network),
+      timeout: 15000,
+    });
+    tonClientCache[network] = client;
   }
-  return tonClientCache[network];
+  return client;
 }
 
 export function useTonClientHook() {
@@ -22,24 +27,10 @@ export function useTonClientHook() {
   const [client, setClient] = useState<TonClient | null>(null);
 
   useEffect(() => {
-    let isMounted = true;
-
-    const initializeClient = async () => {
-      const tonClient = await getTonClient(network);
-      if (isMounted) {
-        setClient(tonClient);
-      }
-    };
-
-    initializeClient();
-
-    return () => {
-      isMounted = false;
-    };
+    setClient(getTonClient(network));
   }, [network]);
 
   return client;
 }
 
 export const useTonClient = singletonHook(null, useTonClientHook);
-// export const useTonClient = _useTonClient;

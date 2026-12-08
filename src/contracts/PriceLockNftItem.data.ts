@@ -50,6 +50,13 @@ export const Queries = {
     
     return msgBody.endCell();
   },
+  destroy: (params: { queryId?: number }) => {
+    const msgBody = beginCell()
+      .storeUint(OperationCodes.destroy, 32)
+      .storeUint(params.queryId || 0, 64);
+
+    return msgBody.endCell();
+  },
   setLpAddress: (params: { queryId?: number; lpAddress: Address; isUsdtFirst: boolean }) => {
     const msgBody = beginCell()
       .storeUint(OperationCodes.setLpAddress, 32)

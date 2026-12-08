@@ -5,6 +5,7 @@ import { Lock } from "@gravity-ui/icons";
 import styles from "./styles.module.css";
 import { CopyButton } from "../CopyButton";
 import { Button } from "../../shared/Button";
+import { isEmergencyUnlockEnabled } from "../../utils/featureFlags";
 
 export function NftItemContractCard({ nftAddress }: { nftAddress: string }) {
   const popup = useInputPopup();
@@ -23,7 +24,19 @@ export function NftItemContractCard({ nftAddress }: { nftAddress: string }) {
     isAvailableToWithdraw,
     sendDeposit,
     sendWithdraw,
+    sendEmergencyUnlock,
   } = useNftContract(nftAddress);
+
+  const handleEmergencyUnlockClick = () => {
+    const confirmed = window.confirm(
+      `Emergency unlock NFT #${index}?\n\n` +
+      `All ${contractBalance ?? ""} TON will be sent back to your wallet right now, ` +
+      `regardless of the target price. The NFT will be destroyed. This cannot be undone.`
+    );
+    if (confirmed) {
+      sendEmergencyUnlock();
+    }
+  };
 
   const handleDepositConfirm = (inputValue: string) => {
     if (inputValue.trim() === "") return;
@@ -125,6 +138,18 @@ export function NftItemContractCard({ nftAddress }: { nftAddress: string }) {
           </span>
         </Button>
       </div>
+
+      {isEmergencyUnlockEnabled && (
+        <div className={styles.buttons}>
+          <Button
+            className={styles.emergencyButton}
+            onClick={handleEmergencyUnlockClick}
+            disabled={!isConnected}
+          >
+            Emergency Unlock
+          </Button>
+        </div>
+      )}
 
       {targetPrice && (
         <div className={styles.condition}>

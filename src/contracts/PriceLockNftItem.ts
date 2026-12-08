@@ -119,6 +119,22 @@ export class PriceLockNftItem implements Contract {
     })
   }
   
+  // Emergency unlock: the owner takes the whole balance back regardless of the
+  // target price; the NFT contract is destroyed.
+  async sendDestroyMessage(
+    provider: ContractProvider,
+    sender: Sender,
+    queryId?: number
+  ) {
+    const msgBody = Queries.destroy({ queryId });
+
+    await provider.internal(sender, {
+      value: toNano(0.01),
+      sendMode: SendMode.PAY_GAS_SEPARATELY,
+      body: msgBody
+    })
+  }
+
   async sendTransferMessage(
     provider: ContractProvider,
     sender: Sender,

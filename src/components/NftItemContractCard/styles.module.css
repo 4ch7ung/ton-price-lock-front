@@ -69,6 +69,19 @@
   width: 50%;
 }
 
+.emergencyButton {
+  flex-grow: 1;
+  display: flex;
+  justify-content: center;
+  color: #fff;
+  background: #d93025;
+  border-color: #d93025;
+}
+
+.emergencyButton:disabled {
+  opacity: 0.5;
+}
+
 .buttonText {
   display: flex;
   align-items: center;

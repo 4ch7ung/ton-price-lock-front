@@ -12,18 +12,22 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
 
       - name: Set up Node.js
-        uses: actions/setup-node@v2
+        uses: actions/setup-node@v4
         with:
           node-version: '20'
+          cache: yarn
 
       - name: Install dependencies
-        run: npm install
+        run: yarn install --frozen-lockfile
 
       - name: Build
-        run: npm run build
+        run: yarn build
+        env:
+          # Optional: without a key toncenter allows ~1 request/second.
+          VITE_TONCENTER_API_KEY: ${{ secrets.TONCENTER_API_KEY }}
 
       - name: Upload production ready build files
         uses: actions/upload-artifact@v4

@@ -122,6 +122,9 @@ export function useNftContract(address: string) {
     sendWithdraw: async () => {
       return lockContract?.sendWithdrawMessage(sender);
     },
+    sendEmergencyUnlock: async () => {
+      return lockContract?.sendDestroyMessage(sender);
+    },
     refresh: async () => {
       getValue();
     }

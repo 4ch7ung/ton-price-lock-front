@@ -1,5 +1,6 @@
 import { Address } from "@ton/core";
 import { Network } from "../utils/types";
+import { TONCENTER_HOST, toncenterApiKey, toncenterRequest } from "./toncenter";
 
 export type NftItemDto = {
   address: string;
@@ -42,16 +43,19 @@ export type NftItem = {
   };
 }
 
-const Host = {
-  testnet: "https://testnet.toncenter.com/",
-  mainnet: "https://toncenter.com/"
+class HttpStatusError extends Error {
+  constructor(readonly status: number) {
+    super(`HTTP ${status}`);
+  }
 }
 
 export class ToncenterApi {
   host: string;
+  network: Network;
 
   constructor(network: Network = "testnet") {
-    this.host = Host[network] ?? Host.testnet;
+    this.network = network;
+    this.host = TONCENTER_HOST[network] ?? TONCENTER_HOST.testnet;
   }
 
   async getNftItems(ownerAddress: string | Address, collectionAddress: string | Address, limit: number = 20, offset: number = 0) {
@@ -72,7 +76,12 @@ export class ToncenterApi {
     url.pathname = "api/v3/nft/items";
     url.search = params.toString();
 
-    const response = await fetch(url);
+    const apiKey = toncenterApiKey(this.network);
+    const response = await toncenterRequest(this.network, async () => {
+      const r = await fetch(url, { headers: apiKey ? { "X-API-Key": apiKey } : {} });
+      if (r.status === 429 || r.status >= 500) throw new HttpStatusError(r.status);
+      return r;
+    }, e => e instanceof HttpStatusError || e instanceof TypeError);
 
     if (!response.ok) {
       if (response.status === 400) {
